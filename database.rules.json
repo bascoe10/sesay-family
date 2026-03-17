@@ -1,0 +1,11 @@
+{
+  "rules": {
+    "messages": {
+      ".read": "auth != null",
+      ".write": "auth != null",
+      "$message": {
+        ".validate": "newData.hasChildren(['sender', 'text', 'timestamp'])"
+      }
+    }
+  }
+}

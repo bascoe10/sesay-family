@@ -1,0 +1,26 @@
+[
+  {
+    "year": "1990s",
+    "title": "Roots in Sierra Leone",
+    "description": "The Sesay family story begins in Sierra Leone, a land of rich culture and deep heritage.",
+    "type": "milestone"
+  },
+  {
+    "year": "2000s",
+    "title": "A New Chapter",
+    "description": "The family navigates new beginnings, carrying with them the traditions and values of home.",
+    "type": "milestone"
+  },
+  {
+    "year": "2010s",
+    "title": "Growing Together",
+    "description": "Through every challenge and celebration, the family grows stronger together.",
+    "type": "milestone"
+  },
+  {
+    "year": "2020s",
+    "title": "Building the Future",
+    "description": "A new generation carries the Sesay name forward, building on the foundation of love and resilience.",
+    "type": "birth"
+  }
+]
