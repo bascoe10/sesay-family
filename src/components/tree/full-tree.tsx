@@ -8,34 +8,54 @@ import ReactFlow, {
   type Node,
   type Edge,
   type NodeTypes,
+  type EdgeTypes,
 } from "reactflow";
 import "reactflow/dist/style.css";
 import { MemberNode } from "./member-node";
+import { PartnerEdge } from "./partner-edge";
+import { layoutFamilyTree } from "@/lib/layout-tree";
 import familyData from "@/data/family-tree.json";
 
 export function FullTree() {
   const [searchQuery, setSearchQuery] = useState("");
 
   const nodeTypes: NodeTypes = useMemo(() => ({ member: MemberNode }), []);
+  const edgeTypes: EdgeTypes = useMemo(() => ({ partner: PartnerEdge }), []);
 
-  const nodes: Node[] = useMemo(() => familyData.nodes, []);
-  const edges: Edge[] = useMemo(() => familyData.edges, []);
+  const { nodes: layoutNodes, edges } = useMemo(
+    () => layoutFamilyTree(familyData.nodes, familyData.edges),
+    []
+  );
 
   const filteredNodes = useMemo(() => {
-    if (!searchQuery) return nodes;
+    if (!searchQuery) return layoutNodes;
     const query = searchQuery.toLowerCase();
-    return nodes.map((node) => ({
+    return layoutNodes.map((node) => ({
       ...node,
       style: {
         ...node.style,
-        opacity: node.data.name.toLowerCase().includes(query) ? 1 : 0.2,
+        opacity: (node.data as { name: string }).name
+          .toLowerCase()
+          .includes(query)
+          ? 1
+          : 0.15,
       },
     }));
-  }, [nodes, searchQuery]);
+  }, [layoutNodes, searchQuery]);
 
   const onInit = useCallback((instance: any) => {
-    instance.fitView({ padding: 0.2 });
-  }, []);
+    // Center on START node (Abass Sesay - immediate family)
+    const startNode = layoutNodes.find((n) => n.id === "START");
+    if (startNode) {
+      instance.setCenter(
+        startNode.position.x + 90,
+        startNode.position.y + 40,
+        { zoom: 0.8, duration: 500 }
+      );
+    } else {
+      instance.fitView({ padding: 0.2 });
+    }
+  }, [layoutNodes]);
 
   return (
     <div className="h-[calc(100vh-8rem)] w-full rounded-xl overflow-hidden border border-border bg-background-deep">
@@ -50,13 +70,23 @@ export function FullTree() {
         />
       </div>
 
+      {/* Legend */}
+      <div className="absolute top-4 right-4 z-10 flex gap-4 px-4 py-2 rounded-lg bg-background-mid/90 backdrop-blur border border-border text-xs text-text-muted">
+        <span className="flex items-center gap-1.5">
+          <span className="w-3 h-0.5 bg-blue-400 rounded" /> Parent-Child
+        </span>
+        <span className="flex items-center gap-1.5">
+          <span className="w-3 h-0.5 bg-amber-400 rounded" style={{ backgroundImage: "repeating-linear-gradient(90deg, #f59e0b 0, #f59e0b 4px, transparent 4px, transparent 7px)" }} /> Partner
+        </span>
+      </div>
+
       <ReactFlow
         nodes={filteredNodes}
         edges={edges}
         nodeTypes={nodeTypes}
+        edgeTypes={edgeTypes}
         onInit={onInit}
-        fitView
-        minZoom={0.1}
+        minZoom={0.05}
         maxZoom={2}
         proOptions={{ hideAttribution: true }}
       >
